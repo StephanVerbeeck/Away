@@ -1,12 +1,12 @@
 package main
 
-// use with -> go build -ldflags="-H=windowsgui" -o away.exea
+// use with -> go build -ldflags="-H=windowsgui"
 
 import (
 	"time"
 )
 
 func main() {
-	time.Sleep(time.Second)
+	time.Sleep(time.Second) // wait in case any pressed button still needs to be released
 	DisplayMonitorSleep()
 }
