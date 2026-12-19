@@ -236,15 +236,28 @@ func DisplayMonitor(on bool) {
 }
 
 // DisplayMonitorSleep turns the monitors off and polls until any key or mouse input wakes them.
-func DisplayMonitorSleep() {
+// If sleepMinutes > 0, ComputerSleep is called after that many minutes unless input occurs first.
+func DisplayMonitorSleep(sleepMinutes int) {
+	var sleepTimeout time.Duration
+	if sleepMinutes > 0 {
+		sleepTimeout = time.Duration(sleepMinutes) * time.Minute
+	}
+
 	DisplayMonitor(false)
 	baseline := getLastInputTime()
+	startTime := time.Now()
 
 	for {
 		time.Sleep(time.Second)
 		if getLastInputTime() != baseline {
 			DisplayMonitor(true)
 			break
+		}
+		if sleepTimeout > 0 && time.Since(startTime) >= sleepTimeout {
+			sleepTimeout = 0
+			DisplayMonitor(true) // needs to be in original configuration because sleep mode will otherwise make this (the disabled monitors) permanent
+			time.Sleep(time.Second)
+			ComputerSleep()
 		}
 	}
 }
